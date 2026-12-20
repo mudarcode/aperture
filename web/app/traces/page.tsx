@@ -8,14 +8,15 @@ import { formatDuration, formatRelative, shortId } from "@/lib/format";
 import { PageHeader } from "@/components/page-header";
 import { TraceScatter } from "@/components/charts/trace-scatter";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { Table, Td, Th } from "@/components/ui/table";
+import { Table, Td, Th, Tr } from "@/components/ui/table";
+import { buttonClass, fieldClass } from "@/components/ui/button";
 import { ServiceChip } from "@/components/ui/status";
 import { EmptyState, ErrorState } from "@/components/ui/states";
-import { CircleAlert } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleAlert, Search } from "lucide-react";
 
 export const metadata: Metadata = { title: "Traces" };
 
-const inputClass = "h-8 w-full rounded-md border border-border bg-surface px-2 text-sm";
+const inputClass = fieldClass;
 
 export default async function TracesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[]>> }) {
   const sp = await searchParams;
@@ -52,11 +53,11 @@ export default async function TracesPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHeader title="Traces" description="Search requests end to end. Newest first." />
+      <PageHeader title="Traces" description="Search requests end to end, newest first. Open one to see its waterfall." />
 
       <Card className="mb-6">
         <CardBody>
-          <form method="get" action="/traces" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7 lg:items-end">
+          <form method="get" action="/traces" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-7 lg:items-end">
             <Field label="Time range" htmlFor="f-window">
               <select id="f-window" name="window" defaultValue={window} className={inputClass}>
                 {WINDOWS.map((w) => (
@@ -94,11 +95,12 @@ export default async function TracesPage({ searchParams }: { searchParams: Promi
             <Field label="Duration (ms)" htmlFor="f-min">
               <div className="flex items-center gap-1">
                 <input id="f-min" name="minDurationMs" inputMode="decimal" defaultValue={filters.minDurationMs} placeholder="min" className={inputClass} aria-label="Minimum duration in milliseconds" />
-                <span className="text-muted">–</span>
+                <span className="text-muted" aria-hidden>–</span>
                 <input name="maxDurationMs" inputMode="decimal" defaultValue={filters.maxDurationMs} placeholder="max" className={inputClass} aria-label="Maximum duration in milliseconds" />
               </div>
             </Field>
-            <button type="submit" className="h-8 rounded-md bg-accent px-3 text-sm font-medium text-white hover:opacity-90">
+            <button type="submit" className={buttonClass({ variant: "primary", className: "w-full" })}>
+              <Search aria-hidden className="size-3.5" />
               Search
             </button>
           </form>
@@ -139,13 +141,11 @@ export default async function TracesPage({ searchParams }: { searchParams: Promi
               </thead>
               <tbody>
                 {list.traces.map((t) => (
-                  <tr key={t.traceId} className="hover:bg-surface-2">
+                  <Tr key={t.traceId} className="group">
                     <Td className="max-w-xs">
-                      <Link href={`/traces/${t.traceId}`} className="block hover:underline">
-                        <span className="text-xs text-muted">
-                          {t.rootService ?? "root span not received (yet)"}
-                        </span>
-                        <span className="block truncate font-mono text-xs">{t.rootName ?? "–"}</span>
+                      <Link href={`/traces/${t.traceId}`} className="block">
+                        <span className="block truncate font-mono text-[12.5px] font-medium group-hover:text-accent">{t.rootName ?? "–"}</span>
+                        <span className="mt-0.5 block text-xs text-muted">{t.rootService ?? "root span not received (yet)"}</span>
                       </Link>
                     </Td>
                     <Td>
@@ -158,7 +158,7 @@ export default async function TracesPage({ searchParams }: { searchParams: Promi
                     <Td numeric>{t.spanCount}</Td>
                     <Td numeric>
                       {t.errorCount > 0 ? (
-                        <span className="inline-flex items-center gap-1 font-medium text-critical-text">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-critical-soft px-1.5 py-0.5 font-medium text-critical-text">
                           <CircleAlert aria-hidden className="size-3.5" />
                           {t.errorCount}
                         </span>
@@ -166,30 +166,38 @@ export default async function TracesPage({ searchParams }: { searchParams: Promi
                         <span className="text-muted">0</span>
                       )}
                     </Td>
-                    <Td numeric>{formatDuration(t.durationMs)}</Td>
+                    <Td numeric className="font-medium">{formatDuration(t.durationMs)}</Td>
                     <Td numeric className="text-muted" title={t.startTime}>
                       {formatRelative(t.startTime)}
                     </Td>
                     <Td>
-                      <Link href={`/traces/${t.traceId}`} className="font-mono text-xs text-accent hover:underline">
+                      <Link href={`/traces/${t.traceId}`} className="rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-muted ring-1 ring-border ring-inset hover:text-accent">
                         {shortId(t.traceId)}
                       </Link>
                     </Td>
-                  </tr>
+                  </Tr>
                 ))}
               </tbody>
             </Table>
-            <div className="flex justify-end gap-2 px-4 py-3">
-              {cursor ? (
-                <Link href={`/traces?${new URLSearchParams(strip({ window, ...filters }))}`} className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-2">
-                  Newest
-                </Link>
-              ) : null}
-              {olderHref ? (
-                <Link href={olderHref} className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-2">
-                  Older traces
-                </Link>
-              ) : null}
+            <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-3">
+              <p className="text-xs text-muted">
+                Showing {list.traces.length} {list.traces.length === 1 ? "trace" : "traces"}
+                {cursor ? " (older page)" : ""}
+              </p>
+              <div className="flex gap-2">
+                {cursor ? (
+                  <Link href={`/traces?${new URLSearchParams(strip({ window, ...filters }))}`} className={buttonClass({ size: "sm" })}>
+                    <ChevronLeft aria-hidden className="size-3.5" />
+                    Newest
+                  </Link>
+                ) : null}
+                {olderHref ? (
+                  <Link href={olderHref} className={buttonClass({ size: "sm" })}>
+                    Older traces
+                    <ChevronRight aria-hidden className="size-3.5" />
+                  </Link>
+                ) : null}
+              </div>
             </div>
           </Card>
         </>
@@ -205,7 +213,7 @@ function strip(o: Record<string, string>): Record<string, string> {
 function Field({ label, htmlFor, className, children }: { label: string; htmlFor: string; className?: string; children: React.ReactNode }) {
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="mb-1 block text-xs text-muted">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-medium text-muted">
         {label}
       </label>
       {children}

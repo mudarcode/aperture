@@ -8,8 +8,10 @@ import { PageHeader } from "@/components/page-header";
 import { WindowSelect } from "@/components/window-select";
 import { DependencyGraphView } from "@/components/dependency-graph";
 import { Card, CardHeader } from "@/components/ui/card";
-import { Table, Td, Th } from "@/components/ui/table";
-import { ErrorRate } from "@/components/ui/status";
+import { Table, Td, Th, Tr } from "@/components/ui/table";
+import { ArrowRight } from "lucide-react";
+import { assignServiceColors } from "@/lib/colors";
+import { ErrorRate, ServiceChip } from "@/components/ui/status";
 import { EmptyState } from "@/components/ui/states";
 
 export const metadata: Metadata = { title: "Dependencies" };
@@ -20,6 +22,7 @@ export default async function DependenciesPage({ searchParams }: { searchParams:
     apiGet<DependencyGraph>("/api/v1/dependencies", { window }),
     apiGet<{ services: Service[] }>("/api/v1/services", { window }),
   ]);
+  const colors = assignServiceColors([...graph.nodes.map((n) => n.id), ...services.map((s) => s.name)]);
   const label = WINDOWS.find((w) => w.value === window)!.label.toLowerCase();
 
   return (
@@ -40,7 +43,7 @@ export default async function DependenciesPage({ searchParams }: { searchParams:
             <DependencyGraphView graph={graph} services={services} window={window} />
           </Card>
           <Card>
-            <CardHeader title="Calls" description="The same data as a table." />
+            <CardHeader title="Calls" description="Every caller → callee pair in the map above." />
             {graph.edges.length === 0 ? (
               <EmptyState title="No cross-service calls in this time range" />
             ) : (
@@ -58,16 +61,19 @@ export default async function DependenciesPage({ searchParams }: { searchParams:
                 </thead>
                 <tbody>
                   {graph.edges.map((e) => (
-                    <tr key={`${e.source}->${e.target}`} className="hover:bg-surface-2">
+                    <Tr key={`${e.source}->${e.target}`}>
                       <Td>
-                        <Link className="hover:underline" href={`/services/${encodeURIComponent(e.source)}?window=${window}`}>
-                          {e.source}
+                        <Link className="font-medium hover:text-accent" href={`/services/${encodeURIComponent(e.source)}?window=${window}`}>
+                          <ServiceChip name={e.source} color={colors.get(e.source) ?? "var(--series-1)"} className="text-[13px]" />
                         </Link>
                       </Td>
                       <Td>
-                        <Link className="hover:underline" href={`/services/${encodeURIComponent(e.target)}?window=${window}`}>
-                          {e.target}
-                        </Link>
+                        <span className="inline-flex items-center gap-3">
+                          <ArrowRight aria-hidden className="size-3.5 text-muted" />
+                          <Link className="font-medium hover:text-accent" href={`/services/${encodeURIComponent(e.target)}?window=${window}`}>
+                            <ServiceChip name={e.target} color={colors.get(e.target) ?? "var(--series-1)"} className="text-[13px]" />
+                          </Link>
+                        </span>
                       </Td>
                       <Td numeric>{formatCount(e.count)}</Td>
                       <Td numeric>
@@ -76,7 +82,7 @@ export default async function DependenciesPage({ searchParams }: { searchParams:
                       <Td numeric>{formatDuration(e.p50Ms)}</Td>
                       <Td numeric>{formatDuration(e.p95Ms)}</Td>
                       <Td numeric>{formatDuration(e.p99Ms)}</Td>
-                    </tr>
+                    </Tr>
                   ))}
                 </tbody>
               </Table>

@@ -23,6 +23,7 @@ of November 2026.
 | Recharts | 3.10.1 | `web/package.json` |
 | React Flow (`@xyflow/react`) + dagre | 12.12.1 + 3.1.3 | `web/package.json` |
 | Radix UI / lucide-react | 1.8.1 / 1.78.0 | `web/package.json` |
+| Geist (sans + mono fonts, self-hosted via `next/font/local`) | 1.10.0 | `web/package.json` |
 | ESLint | 9.39.5 | `web/package.json` |
 | Playwright | 1.65.1 | `web/package.json` |
 | GitHub Actions: checkout / setup-go / setup-node / upload-artifact | v7.0.1 / v7.1.0 / v7.1.0 / v7.0.2 | `.github/workflows/ci.yml` |
