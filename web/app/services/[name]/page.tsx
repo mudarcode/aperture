@@ -10,8 +10,10 @@ import { PageHeader } from "@/components/page-header";
 import { WindowSelect } from "@/components/window-select";
 import { ServiceCharts } from "@/components/charts/service-charts";
 import { Card, CardHeader } from "@/components/ui/card";
-import { Table, Td, Th } from "@/components/ui/table";
-import { ErrorRate } from "@/components/ui/status";
+import { Table, Td, Th, Tr } from "@/components/ui/table";
+import { buttonClass } from "@/components/ui/button";
+import { Activity, ChevronRight, CircleAlert } from "lucide-react";
+import { ErrorRate, ServiceDot, Tag } from "@/components/ui/status";
 import { EmptyState } from "@/components/ui/states";
 
 type Props = {
@@ -42,29 +44,44 @@ export default async function ServicePage({ params, searchParams }: Props) {
   return (
     <>
       <PageHeader
+        eyebrow={
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1">
+            <Link href={`/services?window=${window}`} className="hover:text-text">
+              Services
+            </Link>
+            <ChevronRight aria-hidden className="size-3" />
+            <span className="text-text">{name}</span>
+          </nav>
+        }
         title={
-          <span className="inline-flex items-center gap-2">
-            <span aria-hidden className="size-3 rounded-sm" style={{ background: color }} />
+          <span className="inline-flex items-center gap-3">
+            <ServiceDot color={color} className="size-2.5" />
             {name}
           </span>
         }
         description={
           svc ? (
-            <>
-              {formatCount(svc.count)} requests · <ErrorRate rate={svc.errorRate} count={svc.errorCount} /> errors · p95{" "}
-              {formatDuration(svc.p95Ms)}
-            </>
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>
+                <span className="tabular font-medium text-text">{formatCount(svc.count)}</span> requests
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ErrorRate rate={svc.errorRate} count={svc.errorCount} /> errors
+              </span>
+              <span>
+                p95 <span className="tabular font-medium text-text">{formatDuration(svc.p95Ms)}</span>
+              </span>
+            </span>
           ) : undefined
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={tracesHref()} className="inline-flex h-8 items-center rounded-md border border-border bg-surface px-2.5 text-sm hover:bg-surface-2">
+            <Link href={tracesHref()} className={buttonClass()}>
+              <Activity aria-hidden className="size-3.5" />
               View traces
             </Link>
-            <Link
-              href={tracesHref({ status: "error" })}
-              className="inline-flex h-8 items-center rounded-md border border-border bg-surface px-2.5 text-sm hover:bg-surface-2"
-            >
+            <Link href={tracesHref({ status: "error" })} className={buttonClass({ variant: "danger" })}>
+              <CircleAlert aria-hidden className="size-3.5" />
               Failed traces
             </Link>
             <WindowSelect />
@@ -99,13 +116,15 @@ export default async function ServicePage({ params, searchParams }: Props) {
             </thead>
             <tbody>
               {operations.map((o) => (
-                <tr key={o.name} className="hover:bg-surface-2">
+                <Tr key={o.name} className="group">
                   <Td className="max-w-md">
-                    <Link href={tracesHref({ operation: o.name })} className="font-mono text-xs break-all hover:underline">
+                    <Link href={tracesHref({ operation: o.name })} className="font-mono text-[12.5px] font-medium break-all group-hover:text-accent">
                       {o.name || "(unnamed)"}
                     </Link>
                   </Td>
-                  <Td className="text-xs text-muted">{o.kind}</Td>
+                  <Td>
+                    <Tag>{o.kind}</Tag>
+                  </Td>
                   <Td numeric>{formatCount(o.count)}</Td>
                   <Td numeric>
                     <ErrorRate rate={o.errorRate} count={o.errorCount} />
@@ -113,7 +132,7 @@ export default async function ServicePage({ params, searchParams }: Props) {
                   <Td numeric>{formatDuration(o.p50Ms)}</Td>
                   <Td numeric>{formatDuration(o.p95Ms)}</Td>
                   <Td numeric>{formatDuration(o.p99Ms)}</Td>
-                </tr>
+                </Tr>
               ))}
             </tbody>
           </Table>

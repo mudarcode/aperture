@@ -5,6 +5,7 @@ import { useTransition } from "react";
 import { RefreshCw } from "lucide-react";
 import { WINDOWS, parseWindow } from "@/lib/windows";
 import { cn } from "@/lib/cn";
+import { buttonClass, fieldClass } from "@/components/ui/button";
 
 /** Time-window picker and refresh button; state lives in the ?window= URL param. */
 export function WindowSelect() {
@@ -28,7 +29,7 @@ export function WindowSelect() {
           next.delete("cursor");
           startTransition(() => router.push(`${pathname}?${next.toString()}`));
         }}
-        className="h-8 rounded-md border border-border bg-surface px-2 text-sm"
+        className={cn(fieldClass, "w-auto min-w-36")}
       >
         {WINDOWS.map((w) => (
           <option key={w.value} value={w.value}>
@@ -39,7 +40,7 @@ export function WindowSelect() {
       <button
         type="button"
         onClick={() => startTransition(() => router.refresh())}
-        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 text-sm hover:bg-surface-2"
+        className={buttonClass()}
       >
         <RefreshCw aria-hidden className={cn("size-3.5", pending && "animate-spin")} />
         Refresh

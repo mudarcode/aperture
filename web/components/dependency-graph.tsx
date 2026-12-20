@@ -23,6 +23,7 @@ import type { DependencyGraph as Graph, Service } from "@/lib/types";
 import { layoutGraph, NODE_HEIGHT, NODE_WIDTH } from "@/lib/graph-layout";
 import { assignServiceColors } from "@/lib/colors";
 import { formatCount, formatDuration, formatPercent } from "@/lib/format";
+import { ServiceDot } from "@/components/ui/status";
 
 type ServiceNodeData = { name: string; color: string; stats?: Service; window: string };
 type CallEdgeData = { calls: number; errorRate: number; p95Ms: number; highlighted: boolean };
@@ -33,14 +34,16 @@ function ServiceNode({ data }: NodeProps<Node<ServiceNodeData>>) {
   return (
     <Link
       href={`/services/${encodeURIComponent(data.name)}?window=${data.window}`}
-      className="flex h-full flex-col justify-center rounded-lg border border-border bg-surface px-3 shadow-sm hover:bg-surface-2"
-      style={{ borderLeft: `4px solid ${data.color}` }}
+      className="group flex h-full flex-col justify-center rounded-xl border border-border-strong bg-surface px-3.5 shadow-pop transition-colors hover:border-accent/50"
     >
       <Handle type="target" position={Position.Left} className="!size-1.5 !border-0 !bg-[var(--axis)]" />
-      <span className="truncate text-sm font-semibold">{data.name}</span>
+      <span className="flex items-center gap-2 truncate text-sm font-semibold group-hover:text-accent">
+        <ServiceDot color={data.color} />
+        {data.name}
+      </span>
       {s ? (
         <>
-          <span className="tabular mt-0.5 text-[11px] whitespace-nowrap text-muted">
+          <span className="tabular mt-1 text-[11px] whitespace-nowrap text-muted">
             {formatCount(s.count)} req · p95 {formatDuration(s.p95Ms)}
           </span>
           <span className={`tabular inline-flex items-center gap-1 text-[11px] whitespace-nowrap ${failing ? "font-medium text-critical-text" : "text-muted"}`}>
@@ -63,7 +66,7 @@ function CallEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targ
       <BaseEdge id={id} path={path} markerEnd={markerEnd} style={{ stroke, strokeWidth: data?.highlighted ? 2.5 : 1.5 }} />
       <EdgeLabelRenderer>
         <div
-          className="tabular nodrag nopan pointer-events-none absolute rounded border border-border bg-surface px-1.5 py-0.5 text-[10px] whitespace-nowrap text-muted"
+          className="tabular nodrag nopan pointer-events-none absolute rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] font-medium whitespace-nowrap text-muted shadow-card"
           style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}
         >
           {formatCount(data?.calls ?? 0)} calls · p95 {formatDuration(data?.p95Ms ?? 0)}
@@ -110,7 +113,7 @@ export function DependencyGraphView({ graph, services, window }: { graph: Graph;
     : edges;
 
   return (
-    <div className="h-[560px] w-full" aria-label="Service dependency graph">
+    <div className="h-[560px] w-full bg-surface-2/40" aria-label="Service dependency graph">
       <ReactFlow
         nodes={nodes}
         edges={shownEdges}
@@ -124,7 +127,7 @@ export function DependencyGraphView({ graph, services, window }: { graph: Graph;
         proOptions={{ hideAttribution: true }}
         nodesConnectable={false}
       >
-        <Background gap={24} color="var(--grid)" />
+        <Background gap={20} size={1.2} color="var(--axis)" />
         <Controls showInteractive={false} />
       </ReactFlow>
     </div>

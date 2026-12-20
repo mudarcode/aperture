@@ -1,25 +1,35 @@
 @import "tailwindcss";
 
-/* Design tokens. Chart/series colors are the validated categorical palette
-   (light and dark steps selected separately, not auto-flipped). */
+/* Design tokens. Neutrals are slightly cool so the categorical series colors
+   read cleanly against them. Chart/series colors are the validated
+   categorical palette (light and dark steps selected separately, not
+   auto-flipped). */
 :root {
   color-scheme: light;
-  --bg: #f9f9f9;
+  --bg: #f6f7f9;
   --surface: #ffffff;
-  --surface-2: #f3f3f3;
-  --border: rgba(11, 11, 11, 0.1);
-  --text: #191919;
-  --text-muted: #666666;
-  --grid: #e7e7e7;
-  --axis: #c2c2c2;
-  --accent: #2370cd;
-  --accent-soft: #cce3fd;
+  --surface-2: #f2f3f6;
+  --surface-3: #e9ebef;
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.15);
+  --text: #0f1115;
+  --text-muted: #5c6370;
+  --grid: #edeff3;
+  --axis: #c9ced6;
+  --accent: #4553d1;
+  --accent-hover: #3843b8;
+  --accent-soft: #eceefd;
+  --accent-contrast: #ffffff;
+  --accent-ring: rgba(69, 83, 209, 0.28);
   --good: #0aac23;
   --good-text: #006c10;
+  --good-soft: #e5f6e8;
   --warning: #fbb315;
   --critical: #dc3c3d;
   --critical-text: #b42b2c;
-  --critical-soft: #fde8e8;
+  --critical-soft: #fdecec;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.02);
+  --shadow-pop: 0 8px 24px -6px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
   --series-1: #257de0;
   --series-2: #f47230;
   --series-3: #00b894;
@@ -33,22 +43,30 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0b0b0b;
-    --surface: #191919;
-    --surface-2: #222222;
-    --border: rgba(255, 255, 255, 0.1);
-    --text: #efefef;
-    --text-muted: #9c9c9c;
-    --grid: #303030;
-    --axis: #474747;
-    --accent: #519ced;
-    --accent-soft: #0f2a4f;
+    --bg: #0a0b0e;
+    --surface: #121419;
+    --surface-2: #1a1d23;
+    --surface-3: #23272f;
+    --border: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #ececf1;
+    --text-muted: #989fab;
+    --grid: #20242b;
+    --axis: #3a3f49;
+    --accent: #8d96ff;
+    --accent-hover: #a5acff;
+    --accent-soft: #1c2045;
+  --accent-contrast: #0b0c1a;
+    --accent-ring: rgba(141, 150, 255, 0.35);
     --good: #0aac23;
     --good-text: #53c556;
+    --good-soft: #0f2a14;
     --warning: #fbb315;
     --critical: #dc3c3d;
     --critical-text: #f07c7c;
-    --critical-soft: #3a1616;
+    --critical-soft: #341616;
+    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
     --series-1: #338ced;
     --series-2: #e76624;
     --series-3: #00a888;
@@ -62,22 +80,30 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b0b0b;
-  --surface: #191919;
-  --surface-2: #222222;
-  --border: rgba(255, 255, 255, 0.1);
-  --text: #efefef;
-  --text-muted: #9c9c9c;
-  --grid: #303030;
-  --axis: #474747;
-  --accent: #519ced;
-  --accent-soft: #0f2a4f;
+  --bg: #0a0b0e;
+  --surface: #121419;
+  --surface-2: #1a1d23;
+  --surface-3: #23272f;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text: #ececf1;
+  --text-muted: #989fab;
+  --grid: #20242b;
+  --axis: #3a3f49;
+  --accent: #8d96ff;
+  --accent-hover: #a5acff;
+  --accent-soft: #1c2045;
+  --accent-contrast: #0b0c1a;
+  --accent-ring: rgba(141, 150, 255, 0.35);
   --good: #0aac23;
   --good-text: #53c556;
+  --good-soft: #0f2a14;
   --warning: #fbb315;
   --critical: #dc3c3d;
   --critical-text: #f07c7c;
-  --critical-soft: #3a1616;
+  --critical-soft: #341616;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
   --series-1: #338ced;
   --series-2: #e76624;
   --series-3: #00a888;
@@ -92,23 +118,36 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-grid: var(--grid);
   --color-text: var(--text);
   --color-muted: var(--text-muted);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-contrast: var(--accent-contrast);
   --color-critical: var(--critical);
   --color-critical-text: var(--critical-text);
   --color-critical-soft: var(--critical-soft);
   --color-good: var(--good);
   --color-good-text: var(--good-text);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --color-good-soft: var(--good-soft);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: var(--accent-soft);
 }
 
 .tabular {
@@ -120,11 +159,49 @@ body {
   outline-offset: 2px;
 }
 
+/* Native selects: draw our own chevron so they match the inputs. */
+select.field {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888f9b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 14px;
+  padding-right: 1.75rem;
+}
+
 /* React Flow theming */
 .react-flow {
-  --xy-background-color: var(--surface);
+  --xy-background-color: transparent;
   --xy-edge-stroke: var(--axis);
   --xy-controls-button-background-color: var(--surface);
-  --xy-controls-button-color: var(--text);
+  --xy-controls-button-background-color-hover: var(--surface-2);
+  --xy-controls-button-color: var(--text-muted);
+  --xy-controls-button-color-hover: var(--text);
   --xy-controls-button-border-color: var(--border);
+}
+
+.react-flow__controls {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+/* Theme toggle icon: show the icon of the theme you would switch to. */
+.theme-icon-light {
+  display: none;
+}
+:root[data-theme="dark"] .theme-icon-light {
+  display: block;
+}
+:root[data-theme="dark"] .theme-icon-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-icon-light {
+    display: block;
+  }
+  :root:not([data-theme]) .theme-icon-dark {
+    display: none;
+  }
 }
